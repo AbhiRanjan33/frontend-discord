@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Clone</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      background-color: #36393f;
+      color: #dcddde;
+    }
+    #app {
+      display: flex;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Server Sidebar */
+    #server-sidebar {
+      width: 72px;
+      background-color: #2f3136;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+    }
+    #server-sidebar .server-icon {
+      width: 48px;
+      height: 48px;
+      background-color: #99aab5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    #server-sidebar .server-icon.active {
+      background-color: #7289da;
+    }
+    #server-sidebar #add-server {
+      font-size: 24px;
+      color: #99aab5;
+      cursor: pointer;
+    }
+    #server-sidebar #dm-icon {
+      width: 48px;
+      height: 48px;
+      background-color: #99aab5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 5px 0;
+      cursor: pointer;
+    }
+    #server-sidebar #dm-icon.active {
+      background-color: #7289da;
+    }
+    #server-sidebar #dm-icon i {
+      font-size: 20px;
+      color: #fff;
+    }
+
+    /* Channel Area */
+    #channel-area {
+      width: 240px;
+      background-color: #2f3136;
+      border-right: 1px solid #202225;
+      display: none; /* Hidden by default unless a server is selected */
+    }
+    #channel-header {
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid #202225;
+    }
+    #channels-list {
+      padding: 10px;
+    }
+    .channel-category {
+      margin-bottom: 10px;
+    }
+    .channel-category h3 {
+      color: #8e9297;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .channel-item {
+      padding: 5px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .channel-item:hover {
+      background-color: #3a3e44;
+      border-radius: 4px;
+    }
+    .channel-item.active {
+      background-color: #40444b;
+      border-radius: 4px;
+    }
+    .channel-icon {
+      width: 16px;
+    }
+    #channel-topic {
+      padding: 10px;
+      font-size: 14px;
+      color: #b9bbbe;
+      border-bottom: 1px solid #202225;
+    }
+
+    /* DM Channel Area */
+    #dm-channel-area {
+      width: 240px;
+      background-color: #2f3136;
+      border-right: 1px solid #202225;
+    }
+    #dm-channel-header {
+      padding: 10px;
+      font-size: 16px;
+      font-weight: bold;
+      border-bottom: 1px solid #202225;
+    }
+    #dm-channels-list {
+      padding: 10px;
+    }
+    .dm-channel-item {
+      padding: 5px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dm-channel-item:hover {
+      background-color: #3a3e44;
+      border-radius: 4px;
+    }
+    .dm-channel-item.active {
+      background-color: #40444b;
+      border-radius: 4px;
+    }
+    .dm-channel-avatar {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+
+    /* Chat Area */
+    #chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    #messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: #36393f;
+    }
+    .message {
+      margin-bottom: 10px;
+    }
+    .message .author {
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+    }
+    .message .timestamp {
+      color: #72767d;
+      font-size: 12px;
+      margin-left: 10px;
+    }
+    .message .content {
+      margin-top: 2px;
+    }
+    .attachments a {
+      color: #00b0f4;
+      text-decoration: none;
+    }
+    #input-area {
+      padding: 10px;
+      background-color: #40444b;
+      display: flex;
+      gap: 10px;
+      transition: display 0.3s ease;
+    }
+    #input-area.hidden {
+      display: none;
+    }
+    #message-input {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      background-color: #72767d;
+      color: #fff;
+    }
+    #file-input {
+      padding: 8px;
+      border: none;
+      border-radius: 4px;
+      background-color: #72767d;
+      color: #fff;
+    }
+    #send-button {
+      padding: 8px 16px;
+      background-color: #7289da;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+    }
+    #send-button:hover {
+      background-color: #677bc4;
+    }
+    #send-button.disabled {
+      background-color: #5e6772;
+      cursor: not-allowed;
+    }
+
+    /* User Panel (Bottom Left, Discord-style) */
+    #user-display {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 240px;
+      background-color: #2f3136;
+      border-top: 1px solid #202225;
+      border-right: 1px solid #202225;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #user-display .username {
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #user-display .username:hover {
+      text-decoration: underline;
+    }
+    #user-display .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+    #user-display .status {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #43b581; /* Default online */
+      margin-left: 5px;
+    }
+    #user-display .status.offline {
+      background-color: #747f8d;
+    }
+    #user-display .status.away {
+      background-color: #faa61a;
+    }
+    #user-display .status.busy {
+      background-color: #f04747;
+    }
+    #logout-btn {
+      padding: 5px 10px;
+      background-color: #7289da;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      margin-left: auto;
+    }
+    #logout-btn:hover {
+      background-color: #677bc4;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background-color: #2f3136;
+      padding: 20px;
+      border-radius: 5px;
+      width: 70%;
+      max-width: 400px;
+      position: relative;
+    }
+    .close {
+      float: right;
+      cursor: pointer;
+      font-size: 20px;
+      color: #dcddde;
+    }
+    .close:hover {
+      color: #fff;
+    }
+    .input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #40444b;
+      border-radius: 4px;
+      background-color: #40444b;
+      color: #dcddde;
+    }
+    .channel-create-btn {
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: #99aab5;
+      padding: 2px 8px;
+      margin-left: 10px;
+    }
+    .channel-create-btn:hover {
+      color: #fff;
+      background-color: #40444b;
+      border-radius: 50%;
+    }
+    .error {
+      color: red;
+      margin-top: 10px;
+    }
+    .typing-indicator {
+      color: #72767d;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    /* Friends Panel (Now in DM Channel Area) */
+    #dm-friends-panel {
+      width: 240px;
+      background-color: #2f3136;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #dm-friends-list, #dm-friend-requests, #dm-blocked-users-list {
+      overflow-y: auto;
+      max-height: calc(100vh - 100px);
+    }
+    .friend-item, .request-item, .blocked-user-item {
+  padding: 5px 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.2s; /* Smooth transition for hover/active states */
+}
+
+.friend-item .avatar, .request-item .avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.friend-item .status, .request-item .status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-left: 5px;
+}
+
+.friend-item {
+  /* Base styles inherited from the common class */
+  color: #dcddde; /* Default text color for readability */
+}
+
+.friend-item:hover {
+  background-color: #35393f; /* Light gray hover effect, matching Discord channel hover */
+  cursor: pointer; /* Hand pointer on hover */
+}
+
+.friend-item.active {
+  background-color: #40444b; /* Active state highlight, as per your reference */
+  border-radius: 4px;
+}
+
+/* Additional styling for better visual hierarchy */
+.friend-item .friend-username {
+  margin-left: 8px; /* Space between avatar and username */
+  font-size: 14px; /* Consistent text size */
+  white-space: nowrap; /* Prevent text wrapping */
+  overflow: hidden; /* Hide overflow text */
+  text-overflow: ellipsis; /* Add ellipsis for long usernames */
+  max-width: 150px; /* Limit username width to prevent overflow */
+}
+
+.friend-item .status {
+  /* Specific status colors to match Discord */
+  background-color: #747f8d; /* Default/offline */
+}
+
+.friend-item .status.online {
+  background-color: #43b581; /* Online green */
+}
+
+.friend-item .status.offline {
+  background-color: #747f8d; /* Offline gray */
+}
+
+.friend-item .status.away {
+  background-color: #faa61a; /* Away yellow */
+}
+
+.friend-item .status.busy {
+  background-color: #f04747; /* Busy red */
+}
+    .action-btn {
+      /* display: none; Hidden by default, shown on right-click */
+      padding: 2px 8px;
+      background-color: #7289da;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .action-btn.danger {
+      background-color: #f04747;
+    }
+    .action-btn:hover {
+      opacity: 0.9;
+    }
+    #add-friend-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #add-friend-modal .modal-content {
+      background-color: #2f3136;
+      padding: 20px;
+      border-radius: 8px;
+      width: 300px;
+    }
+    #dm-blocked-users-list .blocked-user-item .action-btn {
+      background-color: #7289da;
+    }
+    /* Context Menu Styles */
+    .context-menu {
+      display: none;
+      position: absolute;
+      background-color: #2f3136;
+      border: 1px solid #202225;
+      border-radius: 4px;
+      padding: 5px 0;
+      z-index: 1000;
+    }
+    .context-menu-item {
+      padding: 5px 15px;
+      cursor: pointer;
+    }
+    .context-menu-item:hover {
+      background-color: #40444b;
+    }
+
+    /* Voice Controls */
+    #voice-controls {
+      display: none;
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2f3136;
+      padding: 10px;
+      border-radius: 5px;
+      z-index: 1000;
+    }
+    .voice-btn {
+      padding: 2px 8px;
+      background-color: #7289da;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+    .voice-btn:hover {
+      opacity: 0.9;
+    }
+    .join-voice-btn {
+      padding: 2px 8px;
+      background-color: #7289da;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="server-sidebar">
+      <div id="dm-icon" onclick="selectDMs()"><i class="fas fa-user-friends"></i></div>
+    </div>
+    <div id="channel-area">
+      <div id="channel-header"></div>
+      <div id="channels-list"></div>
+      <div id="channel-topic"></div>
+    </div>
+    <div id="dm-channel-area">
+      <div id="dm-channel-header">Direct Messages</div>
+      <div id="dm-channels-list"></div>
+      <div id="dm-friends-panel">
+        <h3>Friends</h3>
+        <button id="add-friend-btn" class="button">Add Friend</button>
+        <div id="dm-friends-list"></div>
+        <h3>Friend Requests</h3>
+        <div id="dm-friend-requests"></div>
+        <h3>Blocked Users</h3>
+        <div id="dm-blocked-users-list"></div>
+      </div>
+    </div>
+    <div id="chat-area">
+      <div id="messages"></div>
+      <div id="input-area" style="display: none;">
+        <input id="message-input" placeholder="Type a message...">
+        <input id="file-input" type="file" multiple>
+        <button id="send-button">Send</button>
+      </div>
+    </div>
+    <div id="user-display">
+      <img id="user-avatar" class="avatar" src="https://via.placeholder.com/32" alt="Avatar">
+      <span id="username" class="username"></span>
+      <span id="user-status" class="status"></span>
+      <button id="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <!-- Voice Controls -->
+    <div id="voice-controls">
+  <button class="voice-btn" onclick="toggleMute()">Mute</button>
+  <button class="voice-btn" onclick="toggleVideo()">Video</button>
+  <button class="voice-btn" onclick="toggleScreenShare()">Screen Share</button>
+  <button class="voice-btn" style="background-color: #f04747;" onclick="leaveVoiceChannel()">Leave</button>
+  <span id="voice-status"></span>
+  <div id="active-users" style="margin-top: 10px; color: #dcddde;"></div>
+</div>
+
+  <!-- Create Server Modal -->
+  <div id="create-server-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('create-server-modal')">&times;</span>
+      <h2>Create Server</h2>
+      <form id="create-server-form">
+        <input id="server-name" class="input" placeholder="Server Name" required>
+        <input id="server-desc" class="input" placeholder="Description (optional)">
+        <button type="submit" class="button">Create</button>
+      </form>
+      <p id="create-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Join Invite Modal -->
+  <div id="join-invite-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('join-invite-modal')">&times;</span>
+      <h2>Join Server</h2>
+      <input id="invite-code" class="input" placeholder="Invite Code" required>
+      <button onclick="joinServer()" class="button">Join</button>
+      <p id="join-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Create Channel Modal -->
+  <div id="create-channel-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('create-channel-modal')">&times;</span>
+      <h2>Create Channel</h2>
+      <form id="create-channel-form">
+        <input id="create-channel-name" class="input" placeholder="Channel Name" required>
+        <select id="create-channel-type" class="input">
+          <option value="text">Text</option>
+          <option value="voice">Voice</option>
+          <option value="category">Category</option>
+        </select>
+        <input id="create-channel-topic" class="input" placeholder="Topic (optional)">
+        <button type="submit" class="button">Create</button>
+      </form>
+      <p id="create-channel-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Edit Channel Modal -->
+  <div id="edit-channel-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('edit-channel-modal')">&times;</span>
+      <h2>Edit Channel</h2>
+      <form id="edit-channel-form">
+        <input id="edit-channel-name" class="input" placeholder="Channel Name" required>
+        <select id="edit-channel-type" class="input">
+          <option value="text">Text</option>
+          <option value="voice">Voice</option>
+          <option value="category">Category</option>
+        </select>
+        <input id="edit-channel-description" class="input" placeholder="Description (optional)">
+        <input id="edit-channel-topic" class="input" placeholder="Topic (optional)">
+        <button type="submit" class="button">Save</button>
+      </form>
+      <p id="edit-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Delete Channel Modal -->
+  <div id="delete-channel-modal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('delete-channel-modal')">&times;</span>
+      <h2>Delete Channel</h2>
+      <p>Are you sure you want to delete this channel? This action cannot be undone.</p>
+      <button onclick="confirmDeleteChannel()" class="button" style="background-color: #f04747;">Delete</button>
+      <button onclick="closeModal('delete-channel-modal')" class="button">Cancel</button>
+      <p id="delete-error" class="error"></p>
+    </div>
+  </div>
+
+  <!-- Profile Screen -->
+  <div id="profile-screen" class="modal" style="display: none; justify-content: flex-end;">
+    <div class="modal-content" style="width: 300px; height: 400px; background-color: #2f3136; border-radius: 8px; padding: 20px; position: relative;">
+      <span class="close" onclick="closeProfileScreen()" style="position: absolute; top: 10px; right: 15px; cursor: pointer; font-size: 20px; color: #dcddde;">&times;</span>
+      <h2 style="color: #fff; margin-bottom: 20px;">My Profile</h2>
+      <div id="profile-details" style="color: #dcddde; margin-bottom: 20px;">
+        <p><strong>Username:</strong> <span id="profile-username"></span></p>
+        <p><strong>Email:</strong> <span id="profile-email"></span></p>
+        <p><strong>Status:</strong> <span id="profile-status"></span></p>
+        <p><strong>Servers:</strong> <span id="profile-servers"></span></p>
+        <p><strong>Joined:</strong> <span id="profile-joined"></span></p>
+      </div>
+      <form id="profile-form" style="display: flex; flex-direction: column; gap: 10px;">
+        <input id="profile-username-input" type="text" class="input" placeholder="New username" name="username" style="padding: 8px; border-radius: 4px; border: 1px solid #40444b; background-color: #40444b; color: #dcddde;">
+        <select id="profile-status-select" class="input" name="status" style="padding: 8px; border-radius: 4px; border: 1px solid #40444b; background-color: #40444b; color: #dcddde;">
+          <option value="online">Online</option>
+          <option value="away">Away</option>
+          <option value="busy">Busy</option>
+          <option value="offline">Offline</option>
+        </select>
+        <input id="profile-avatar-input" type="file" class="input" name="avatar" accept="image/*" style="padding: 8px; border-radius: 4px; border: 1px solid #40444b; background-color: #40444b; color: #dcddde;">
+        <button type="submit" class="button" style="padding: 8px; background-color: #7289da; border: none; border-radius: 4px; color: #fff; cursor: pointer;">Save Changes</button>
+      </form>
+      <p id="profile-error" class="error" style="color: red; margin-top: 10px; display: none;"></p>
+    </div>
+  </div>
+
+  <!-- Add Friend Modal -->
+  <div id="add-friend-modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeAddFriendModal()">&times;</span>
+      <h3>Add Friend</h3>
+      <input id="friend-id-input" type="text" class="input" placeholder="Enter User ID" style="width: 100%; margin-bottom: 10px;">
+      <button id="send-friend-request-btn" class="button" style="width: 100%;">Send Friend Request</button>
+      <p id="friend-error" style="color: red; margin-top: 10px; display: none;"></p>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <script src="renderer-servers.js"></script>
+  <script>
+    document.getElementById('edit-channel-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      updateChannel(selectedChannelId);
+    });
+
+    document.getElementById('create-channel-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      createChannel();
+    });
+
+   async function selectDMs() {
+  selectedServerId = null;
+  selectedChannelId = null;
+  selectedConversationId = null;
+  selectedRecipientId = null;
+  selectedRecipientUsername = '';
+  document.getElementById('channel-area').style.display = 'none';
+  document.getElementById('dm-channel-area').style.display = 'block';
+  document.querySelectorAll('#server-sidebar .server-icon').forEach(icon => icon.classList.remove('active'));
+  document.querySelectorAll('#server-sidebar #dm-icon').forEach(icon => icon.classList.add('active'));
+  const dmChannelsList = document.getElementById('dm-channels-list');
+  if (dmChannelsList) {
+    dmChannelsList.innerHTML = '<p>Click on a friend to start chatting...</p>';
+  }
+  const messagesDiv = document.getElementById('messages');
+  if (messagesDiv) {
+    messagesDiv.innerHTML = ''; // Clear any previous messages
+  }
+  document.getElementById('input-area').style.display = 'none'; // Hide input area
+  await fetchFriends();
+  await fetchFriendRequests();
+  await fetchBlockedUsers();
+  await fetchDMConversations();
+}
+
+    function closeProfileScreen() {
+      document.getElementById('profile-screen').style.display = 'none';
+    }
+
+    function closeAddFriendModal() {
+      document.getElementById('add-friend-modal').style.display = 'none';
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).style.display = 'none';
+    }
+  </script>
+</body>
+</html>
